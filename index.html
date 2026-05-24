@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Eletrocardiograma</title>
+
+  <style>
+    body{
+      margin:0;
+      background:black;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      height:100vh;
+      overflow:hidden;
+      font-family:Arial, sans-serif;
+    }
+
+    canvas{
+      border:2px solid #00ff88;
+      background:#001a00;
+      box-shadow:0 0 20px #00ff88;
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="ecg" width="900" height="300"></canvas>
+
+<audio id="beep">
+  <source src="https://www.soundjay.com/button/beep-07.wav" type="audio/wav">
+</audio>
+
+<script>
+const canvas = document.getElementById("ecg");
+const ctx = canvas.getContext("2d");
+const beep = document.getElementById("beep");
+
+let x = 0;
+let points = [];
+
+function drawLine() {
+
+  // fundo
+  ctx.fillStyle = "#001a00";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  // grade
+  ctx.strokeStyle = "rgba(0,255,0,0.1)";
+  for(let i=0;i<canvas.width;i+=20){
+    ctx.beginPath();
+    ctx.moveTo(i,0);
+    ctx.lineTo(i,canvas.height);
+    ctx.stroke();
+  }
+
+  for(let i=0;i<canvas.height;i+=20){
+    ctx.beginPath();
+    ctx.moveTo(0,i);
+    ctx.lineTo(canvas.width,i);
+    ctx.stroke();
+  }
+
+  // linha ECG
+  ctx.beginPath();
+  ctx.strokeStyle = "#00ff88";
+  ctx.lineWidth = 3;
+
+  for(let i = 0; i < points.length; i++){
+    ctx.lineTo(i, points[i]);
+  }
+
+  ctx.stroke();
+
+  // adiciona ponto novo
+  let y = 150;
+
+  // cria pico do eletro
+  if(x % 120 > 50 && x % 120 < 60){
+    y = 60;
+  } else if(x % 120 >= 60 && x % 120 < 70){
+    y = 250;
+  } else if(x % 120 >= 70 && x % 120 < 80){
+    y = 150;
+
+    // toca bip
+    beep.currentTime = 0;
+    beep.play();
+  }
+
+  points.push(y);
+
+  if(points.length > canvas.width){
+    points.shift();
+  }
+
+  x++;
+}
+
+setInterval(drawLine, 20);
+</script>
+
+</body>
+</html>
